@@ -1,0 +1,5 @@
+{
+  "name": "openpouch",
+  "version": "0.1.0",
+  "description": "Publish a web app as a public preview with OpenPouch. Check a static site or Node.js backend locally, keep the same URL on updates and verify the result. Skill only. Publishing requires a separate client and permission."
+}
