@@ -2,13 +2,13 @@
 
 Check whether a web app can be shared as a public preview. Keep a Node.js server with its frontend, verify a real API route and preserve an existing address when the owner authorizes a revision.
 
-This repository mirrors the [first-party Claude Code plugin](https://github.com/openpouch/openpouch/tree/7c77ebd87e3d7f5e5c609c1240d1d7d8a11ba9c8/integrations/claude-code-plugin) from OpenPouch. The manifest, MCP configuration, skill and offline checker are byte-identical to that revision. The plugin and the underlying CLI have independent versions.
+This repository mirrors the [first-party Claude Code plugin](https://github.com/openpouch/openpouch/tree/82617bd6bf023516d8ff8c42efb39d8b86214476/integrations/claude-code-plugin) from OpenPouch. The manifest, MCP configuration, skill and offline checker are byte-identical to that revision. The plugin and the underlying CLI have independent versions.
 
 ## Choose a setup
 
 - For advice only, read [when to use a preview](https://openpouch.dev/docs/PREFLIGHT.md). No installation required.
-- To use a reviewed repository catalog, follow the [opt-in installation and removal guide](https://github.com/openpouch/openpouch/blob/7c77ebd87e3d7f5e5c609c1240d1d7d8a11ba9c8/docs/HARNESSES.md#optional-plugin-catalogs). Select `openpouch@openpouch-tools`. There is no dependency on a community directory.
-- For a local copy, first inspect [the manifest](.claude-plugin/plugin.json), [MCP configuration](.mcp.json), [skill](skills/deploy/SKILL.md) and [helper](skills/deploy/scripts/check.mjs). Loading this plugin can download and run the pinned [0.5.0 MCP server](https://github.com/openpouch/openpouch/releases/tag/v0.5.0) via `npx`. Obtain permission for the installation and the server. Use a maintained Node.js version matching the [installation guide](https://github.com/openpouch/openpouch/blob/7c77ebd87e3d7f5e5c609c1240d1d7d8a11ba9c8/docs/HARNESSES.md).
+- To use a reviewed repository catalog, follow the [opt-in installation and removal guide](https://github.com/openpouch/openpouch/blob/82617bd6bf023516d8ff8c42efb39d8b86214476/docs/HARNESSES.md#optional-plugin-catalogs). Select `openpouch@openpouch-tools`. There is no dependency on a community directory.
+- For a local copy, first inspect [the manifest](.claude-plugin/plugin.json), [MCP configuration](.mcp.json), [skill](skills/deploy/SKILL.md) and [helper](skills/deploy/scripts/check.mjs). Loading this plugin can download and run the pinned [0.5.1 MCP server](https://github.com/openpouch/openpouch/releases/tag/v0.5.1) via `npx`. Obtain permission for the installation and the server. Use a maintained Node.js version matching the [installation guide](https://github.com/openpouch/openpouch/blob/82617bd6bf023516d8ff8c42efb39d8b86214476/docs/HARNESSES.md).
 
 ```sh
 claude plugin validate --strict /absolute/path/to/claude-plugin
@@ -35,8 +35,12 @@ If the user wants a correction at the same address, inspect the saved records fr
 node /absolute/path/to/claude-plugin/skills/deploy/scripts/check.mjs --resume
 ```
 
-This checks for one matching recorded host and revision without printing the address. It makes no request and cannot prove ownership. If the records disagree or are missing, ask for the original public address. Never guess or publish a substitute. See the [owner check and manual route](https://github.com/openpouch/openpouch/blob/7c77ebd87e3d7f5e5c609c1240d1d7d8a11ba9c8/docs/PREFLIGHT.md#resume-after-changing-assistants). Confirm the target and permission before updating.
+This checks for one matching recorded host and revision without printing the address. It makes no request and cannot prove ownership. If the records disagree or are missing, ask for the original public address. Never guess or publish a substitute. See the [owner check and manual route](https://github.com/openpouch/openpouch/blob/82617bd6bf023516d8ff8c42efb39d8b86214476/docs/PREFLIGHT.md#resume-after-changing-assistants). Confirm the target and permission before updating.
+
+## Check before upload
+
+The 0.4.1 plugin pins MCP 0.5.1. For a new preview ask for `openpouch_availability` first. The deploy tool also checks before archiving the project. If `error.preflight.uploaded` is `false`, the files stayed local. [Check the reason](https://github.com/openpouch/openpouch/blob/82617bd6bf023516d8ff8c42efb39d8b86214476/docs/CLI.md#capacity-before-the-archive). An owned preview can still qualify for an exact update when the host is full for new links.
 
 ## Verify the mirror
 
-Run `claude plugin validate --strict .` here. Compare the four plugin files above with the linked revision. With an approved client, test locally in an isolated profile, including a static folder and a project with an API. Choosing only the built frontend of the latter must stop with `possible-backend-loss`. Use the [canonical test suite](https://github.com/openpouch/openpouch/blob/7c77ebd87e3d7f5e5c609c1240d1d7d8a11ba9c8/packages/cli/test/preview-skill.test.ts) for the complete matrix.
+Run `claude plugin validate --strict .` here. Compare the four plugin files above with the linked revision. With an approved client, test locally in an isolated profile, including a static folder and a project with an API. Choosing only the built frontend of the latter must stop with `possible-backend-loss`. Use the [canonical test suite](https://github.com/openpouch/openpouch/blob/82617bd6bf023516d8ff8c42efb39d8b86214476/packages/cli/test/preview-skill.test.ts) for the complete matrix.
