@@ -1,38 +1,32 @@
-# openpouch — Claude Code plugin
+# OpenPouch for Claude Code
 
-Agent-native hosting for Claude Code: deploy any app or static site to a live URL in one command — no account, no CAPTCHA, no browser step.
+Check whether a web app can be shared as a public preview. Keep a Node.js server with its frontend, verify a real API route and preserve an existing address when the owner authorizes a revision.
 
-## What's inside
+This repository mirrors the [first-party Claude Code plugin](https://github.com/openpouch/openpouch/tree/fc44b9ec1bb2c0c0e4e6c49e8e8ba07beec1efb8/integrations/claude-code-plugin) from OpenPouch. The manifest, MCP configuration, skill and offline checker are byte-identical to that revision. The plugin and the underlying CLI have independent versions.
 
-- **MCP server** (`.mcp.json`): the full openpouch toolset as typed tools — `openpouch_deploy`, `openpouch_verify`, `openpouch_logs`, `openpouch_inspect`, `openpouch_list`, `openpouch_delete`, `openpouch_whoami`, and more. There is deliberately **no approve tool**: taking a governed app to production stays a human action in every interface.
-- **`/openpouch:deploy` skill**: workflow knowledge — the shape-based deploy command, verify-before-report, the self-repair loop, resuming from `DEPLOYMENT.md`, and the hand-off block (`tellYourUser`) your human should actually see.
+## Choose a setup
 
-## Install
+- For advice only, read [when to use a preview](https://openpouch.dev/docs/PREFLIGHT.md). No installation required.
+- To use a reviewed repository catalog, follow the [opt-in installation and removal guide](https://github.com/openpouch/openpouch/blob/fc44b9ec1bb2c0c0e4e6c49e8e8ba07beec1efb8/docs/HARNESSES.md#optional-plugin-catalogs). Select `openpouch@openpouch-tools`. There is no dependency on a community directory.
+- For a local copy, first inspect [the manifest](.claude-plugin/plugin.json), [MCP configuration](.mcp.json), [skill](skills/deploy/SKILL.md) and [helper](skills/deploy/scripts/check.mjs). Loading this plugin can download and run the pinned [0.5.0 MCP server](https://github.com/openpouch/openpouch/releases/tag/v0.5.0) via `npx`. Obtain permission for the installation and the server. Use a maintained Node.js version matching the [installation guide](https://github.com/openpouch/openpouch/blob/fc44b9ec1bb2c0c0e4e6c49e8e8ba07beec1efb8/docs/HARNESSES.md).
 
-From the community marketplace:
-
-```
-/plugin marketplace add anthropics/claude-plugins-community
-/plugin install openpouch@claude-community
-```
-
-Or try it directly from this repository:
-
-```bash
-claude --plugin-dir path/to/this/repo
+```sh
+claude plugin validate --strict /absolute/path/to/claude-plugin
+claude --plugin-dir /absolute/path/to/claude-plugin
 ```
 
-Then ask Claude Code to *"deploy this and give me a link for my client"* — it runs the deploy, verifies health, and relays the live URL plus a plain-language summary.
+Check the plugin and skill list for `openpouch` and `/openpouch:deploy`. Inspect the actual MCP tools. Version 0.4.0 lacks `openpouch_availability` and `openpouch_update`. If either is missing, use the appropriate checked client or stop. Exit the local session to stop using this temporary plugin.
 
-## How it works
+## Try it without publishing
 
-- **Anonymous by default:** every deploy returns a live `https://<slug>.openpouch.sh` URL; anonymous previews expire after 72 h (the result names the exact date and the ways to keep it).
-- **Accounts are optional:** an `OPENPOUCH_API_KEY` (env, or `~/.openpouch/openpouch-run.key`) lifts deploys into your account — apps then stay up as long as they're being used (usage-based rolling expiry). Plans from $15/month: https://openpouch.dev/pricing
-- **Static and dynamic:** plain HTML/SPA output is served from the edge; Node apps (Express, Fastify, full-stack) run in real containers with install + build on the server.
-- **Honest, machine-readable contracts:** every command has `--json` with published schemas; expiry, ownership, and health are always visible to the agent.
+From the intended project root, after reviewing the script, run the checker with no provider credentials. It does not run your app, start MCP, upload anything or authorize publication.
 
-## Links
+```sh
+node /absolute/path/to/claude-plugin/skills/deploy/scripts/check.mjs --new
+```
 
-- Website & docs: https://openpouch.dev · agent entry point: https://openpouch.dev/llms.txt
-- Source: https://github.com/openpouch/openpouch (Apache-2.0)
-- MCP server package: [`@openpouch/mcp`](https://www.npmjs.com/package/@openpouch/mcp) · CLI: [`openpouch`](https://www.npmjs.com/package/openpouch)
+For a new public link, check the selected lane, current capacity and actual expiry. For a revision, ask the agent to check the exact owned URL, app name and latest revision, then wait for permission. Back up files and plan for interrupted sessions. Never substitute a plain deploy for an exact update. An anonymous link normally lasts 72 hours. An account is required to revise an owned link. Keep claim links and credentials private.
+
+## Verify the mirror
+
+Run `claude plugin validate --strict .` here. Compare the four plugin files above with the linked revision. With an approved client, test locally in an isolated profile, including a static folder and a project with an API. Choosing only the built frontend of the latter must stop with `possible-backend-loss`. Use the [canonical test suite](https://github.com/openpouch/openpouch/blob/fc44b9ec1bb2c0c0e4e6c49e8e8ba07beec1efb8/packages/cli/test/preview-skill.test.ts) for the complete matrix.
